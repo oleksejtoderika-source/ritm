@@ -1,7 +1,7 @@
-name: iOS .ipa (AltServer)
+name: iOS .ipa + обновление
 
-# Собирает неподписанный Ritm.ipa на облачном Mac.
-# Подписывает его AltServer при установке твоим Apple ID.
+# Собирает неподписанный Ritm.ipa на облачном Mac и архив ritm-www.zip для автообновления.
+# Ключа ИИ здесь нет: его вставляет в .ipa скрипт make-ipa.ps1 на компьютере перед установкой через Sideloadly.
 on:
   push:
     branches: [main]
@@ -14,6 +14,8 @@ jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 45
+    env:
+      RITM_VERSION: build-${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,27 +32,32 @@ jobs:
       - run: npm run build
       - run: npx cap sync ios
 
+      - name: Версия нативной части
+        id: native
+        run: echo "version=$(grep -m1 'MARKETING_VERSION' ios/App/App.xcodeproj/project.pbxproj | sed -E 's/.*= ([0-9.]+);/\1/')" >> "$GITHUB_OUTPUT"
+
       - name: Build (без подписи)
         run: >
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release
           -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build
           CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 
-      - name: Упаковать .ipa
+      - name: Упаковать .ipa и обновление
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qr Ritm.ipa Payload
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Ritm-ipa
-          path: Ritm.ipa
+          (cd www && zip -qr ../ritm-www.zip . -x 'ai-key.js')
 
       - name: Выложить в Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Ритм, сборка ${{ github.run_number }}
-          files: Ritm.ipa
+          body: |
+            native: ${{ steps.native.outputs.version }}
+            Ritm.ipa — установка через make-ipa.ps1 и Sideloadly. ritm-www.zip — автообновление внутри приложения.
+          files: |
+            Ritm.ipa
+            ritm-www.zip
           make_latest: true

@@ -1,5 +1,5 @@
 {
-  "appId": "com.ritm.app",
+  "appId": "com.ritm.ios",
   "appName": "Ритм",
   "webDir": "www",
   "ios": {
@@ -11,6 +11,11 @@
     },
     "Keyboard": {
       "resize": "native"
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "statsUrl": "",
+      "appReadyTimeout": 15000
     }
   }
 }

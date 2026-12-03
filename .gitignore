@@ -5,3 +5,6 @@ www/fonts/
 build/
 *.ipa
 Payload/
+www/build.json
+www/ai-key.js
+ai-key.txt
