@@ -46,9 +46,13 @@ try {
   $w = New-Object IO.StreamWriter($zip.CreateEntry($path).Open(), (New-Object Text.UTF8Encoding($false)))
   $w.Write('window.RITM_AI_KEY = ' + ($key | ConvertTo-Json) + ';')
   $w.Dispose()
+  $build = 'неизвестно'
+  $bj = $zip.GetEntry(($app.FullName -replace 'index\.html$', 'build.json'))
+  if ($bj) { $r = New-Object IO.StreamReader($bj.Open()); $build = (($r.ReadToEnd() | ConvertFrom-Json).version); $r.Dispose() }
 } finally { $zip.Dispose() }
 
 Move-Item -LiteralPath $src -Destination $out -Force
 Write-Host ''
 Write-Host "Готово: $out" -ForegroundColor Green
+Write-Host "Сборка: $build" -ForegroundColor Yellow
 Write-Host 'Подключи iPhone, открой Sideloadly, выбери этот файл и нажми Start. Старое приложение не удаляй.' -ForegroundColor Green
