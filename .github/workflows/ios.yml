@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel   # arm64-маки GitHub часто заняты: задачу отменяли, не найдя свободный
     timeout-minutes: 45
     env:
       RITM_VERSION: build-${{ github.run_number }}
