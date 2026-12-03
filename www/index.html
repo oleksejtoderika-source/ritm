@@ -1467,6 +1467,13 @@ body.kb #scr-ai { padding-bottom: 0; }
   const UPD = NATIVE && window.capacitorCapacitorUpdater ? window.capacitorCapacitorUpdater.CapacitorUpdater : null;
   // Tell the updater this bundle started fine, first thing; otherwise it rolls back to the previous version.
   if (UPD) UPD.notifyAppReady().catch(() => {});
+  // Keyboard: don't shrink the native web view and don't let iOS scroll the page (black gap, page jump).
+  // Set at runtime, not only in capacitor.config, so the fix also reaches already installed apps by auto-update.
+  const KBP = NATIVE && typeof CAP.registerPlugin === 'function' ? CAP.registerPlugin('Keyboard') : null;
+  if (KBP) {
+    KBP.setResizeMode({ mode: 'none' }).catch(() => {});
+    KBP.setScroll({ isDisabled: true }).catch(() => {});
+  }
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
