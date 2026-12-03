@@ -1079,7 +1079,8 @@ body.kb #scr-ai { padding-bottom: 0; }
     background: var(--app);
   }
   .stage { display: block; height: 100%; min-height: 0; padding-block: 0; padding-left: 0; padding-right: 0; }
-  .device { width: 100%; max-width: none; height: 100%; border-radius: 0; box-shadow: none; }
+  /* --kb: keyboard height above the home-indicator area, set from the native keyboard events */
+  .device { width: 100%; max-width: none; height: calc(100% - var(--kb, 0px)); border-radius: 0; box-shadow: none; transition: height .25s cubic-bezier(.2, .8, .2, 1); }
   .statusbar, .home-indicator, .about { display: none; }
   .banner-layer { padding-top: 8px; }
   .sheet { max-height: calc(100% - 20px); }
@@ -3150,6 +3151,18 @@ body.kb #scr-ai { padding-bottom: 0; }
     const t = e.target;
     if (t && t.matches && t.matches('input[type="text"], textarea')) document.body.classList.add('kb');
   });
+  // The native web view is never resized (Keyboard resize "none", scrolling off): the app itself gets shorter by the
+  // keyboard height, so the field sits right above the keyboard and no black gap or page jump appears.
+  function setKeyboardInset(h) {
+    const safeBottom = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
+    document.documentElement.style.setProperty('--kb', Math.max(0, (h || 0) - safeBottom) + 'px');
+    if (window.scrollY) window.scrollTo(0, 0);
+    if (h > 0 && screens.ai && !screens.ai.hidden) requestAnimationFrame(() => setTimeout(() => aiScrollDown(true), 260));
+  }
+  window.addEventListener('keyboardWillShow', e => setKeyboardInset(Number(e.keyboardHeight) || 0));
+  window.addEventListener('keyboardDidShow', e => setKeyboardInset(Number(e.keyboardHeight) || 0));
+  window.addEventListener('keyboardWillHide', () => setKeyboardInset(0));
+  window.addEventListener('scroll', () => { if (window.scrollY) window.scrollTo(0, 0); });
   document.addEventListener('focusout', () => {
     setTimeout(() => {
       const a = document.activeElement;

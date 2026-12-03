@@ -3,14 +3,15 @@
   "appName": "Ритм",
   "webDir": "www",
   "ios": {
-    "contentInset": "never"
+    "contentInset": "never",
+    "scrollEnabled": false
   },
   "plugins": {
     "LocalNotifications": {
       "presentationOptions": ["badge", "sound", "banner", "list"]
     },
     "Keyboard": {
-      "resize": "native"
+      "resize": "none"
     },
     "CapacitorUpdater": {
       "autoUpdate": false,
